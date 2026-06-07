@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI OUTFIT STYLIST | Boutique AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,900;1,400&family=Inter:wght@300;400;700;900&display=swap');
+        
+        :root {
+            --bg-pastel: #fdfaf5;
+            --accent-pink: #ff3f6c; 
+            --text-main: #282c3f;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-pastel);
+            color: var(--text-main);
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        .serif { font-family: 'Bodoni Moda', serif; }
+
+        .nav-item { cursor: pointer; transition: all 0.3s; position: relative; }
+        .nav-item:hover { color: var(--accent-pink); }
+
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+
+        .gender-toggle {
+            display: flex;
+            background: #2d3446;
+            padding: 4px;
+            border-radius: 12px;
+        }
+        .gender-btn {
+            flex: 1;
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            color: #71717a;
+        }
+        .gender-btn.active {
+            background: var(--accent-pink);
+            color: white;
+        }
+
+        .ai-card {
+            background: #1a1f2c;
+            border-radius: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 20px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow: hidden;
+            border: 1px solid #f0f0f0;
+        }
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeIn { animation: fadeIn 0.6s ease forwards; }
+
+        #toast-container {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            pointer-events: none;
+        }
+        .toast {
+            background: #282c3f;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-top: 10px;
+            animation: slideUp 0.4s ease forwards;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .payment-option {
+            border: 2px solid #f3f4f6;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .payment-option.selected {
+            border-color: var(--accent-pink);
+            background: #fff5f7;
+        }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-pink); }
+    </style>
+</head>
+<body>
+
+    <div id="toast-container"></div>
+
+    <nav class="fixed top-0 w-full z-[100] px-6 py-4 bg-white/90 backdrop-blur-md shadow-sm flex items-center justify-between">
+        <div class="flex items-center gap-10">
+            <!-- Updated Branding -->
+            <h1 onclick="showView('home')" class="serif italic text-2xl md:text-3xl font-black text-neutral-800 cursor-pointer tracking-tighter uppercase">AI OUTFIT STYLIST</h1>
+        </div>
+        <div class="flex items-center gap-8 text-[10px] font-bold uppercase text-neutral-600">
+            <div onclick="showView('home')" class="flex flex-col items-center nav-item">
+                <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                <span class="hidden md:inline">Home</span>
+            </div>
+            <div onclick="showView('builder')" class="flex flex-col items-center nav-item">
+                <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                <span class="hidden md:inline">AI Builder</span>
+            </div>
+            <div onclick="showView('wishlist')" class="flex flex-col items-center nav-item">
+                <svg class="w-5 h-5 mb-1 text-pink-500" fill="currentColor" viewBox="0 0 24 24"><path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+                <span id="wish-count" class="absolute -top-1 -right-2 bg-neutral-800 text-white text-[8px] px-1.5 py-0.5 rounded-full font-bold">0</span>
+                <span class="hidden md:inline">Wishlist</span>
+            </div>
+            <div onclick="showView('bag')" class="flex flex-col items-center nav-item">
+                <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                <span id="bag-count" class="absolute -top-1 -right-2 bg-pink-600 text-white text-[8px] px-1.5 py-0.5 rounded-full font-bold">0</span>
+                <span class="hidden md:inline">Bag</span>
+            </div>
+            <div onclick="showView('history')" class="flex flex-col items-center nav-item">
+                <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span class="hidden md:inline">History</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HOME VIEW -->
+    <main id="homeView" class="view-section active pt-16">
+        <section class="h-[60vh] flex items-center justify-center text-white relative overflow-hidden" style="background: url('https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1600') center/cover">
+            <div class="absolute inset-0 bg-black/40"></div>
+            <div class="relative z-10 text-center px-6">
+                <h2 class="serif italic text-6xl md:text-8xl mb-4 animate-fadeIn">AI OUTFIT STYLIST</h2>
+                <div class="flex gap-4 justify-center">
+                    <button onclick="showView('builder')" class="px-8 py-3 bg-pink-600 text-white font-bold uppercase text-[10px] tracking-widest rounded-full shadow-2xl hover:bg-pink-700 transition-all">Get Styled Now</button>
+                    <button onclick="document.getElementById('all-products').scrollIntoView({behavior:'smooth'})" class="px-8 py-3 bg-white text-black font-bold uppercase text-[10px] tracking-widest rounded-full shadow-2xl hover:bg-neutral-100 transition-all">Explore All</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="all-products" class="container mx-auto px-6 py-20">
+            <header class="text-center mb-16">
+                <h3 class="serif italic text-5xl mb-4">Curated Collection</h3>
+            </header>
+            <div id="full-catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8"></div>
+        </section>
+    </main>
+
+    <!-- OUTFIT BUILDER VIEW -->
+    <main id="builderView" class="view-section pt-32 pb-32">
+        <div class="container mx-auto px-6 max-w-5xl">
+            <div class="ai-card overflow-hidden grid lg:grid-cols-5 min-h-[600px]">
+                <div class="lg:col-span-2 p-10 text-white space-y-10 bg-neutral-900/60 backdrop-blur-xl border-r border-white/5">
+                    <div>
+                        <label class="text-[10px] uppercase tracking-[0.25em] font-bold text-neutral-400 block mb-4">Style For</label>
+                        <div class="gender-toggle">
+                            <button id="btn-male" onclick="setGender('male')" class="gender-btn active">Male</button>
+                            <button id="btn-female" onclick="setGender('female')" class="gender-btn">Female</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-[10px] uppercase tracking-[0.25em] font-bold text-neutral-400 block mb-4">Max Budget (₹)</label>
+                        <input id="ai-budget" type="number" value="10000" class="w-full bg-transparent border-b border-neutral-700 py-2 text-4xl font-bold focus:border-pink-600 outline-none transition-colors">
+                    </div>
+                    <div>
+                        <label class="text-[10px] uppercase tracking-[0.25em] font-bold text-neutral-400 block mb-4">Occasion</label>
+                        <select id="ai-occasion" class="w-full bg-transparent border-b border-neutral-700 py-3 text-xl focus:border-pink-600 outline-none appearance-none cursor-pointer">
+                            <option value="wedding" class="bg-neutral-900">Wedding Guest</option>
+                            <option value="ethnic" class="bg-neutral-900">Ethnic Celebration</option>
+                            <option value="party" class="bg-neutral-900">Evening Party</option>
+                            <option value="brunch" class="bg-neutral-900">Summer Brunch</option>
+                        </select>
+                    </div>
+                    <button onclick="generateLook()" class="w-full py-6 bg-pink-600 hover:bg-pink-700 text-white font-black uppercase text-[11px] tracking-[0.2em] rounded-2xl shadow-xl transition-all active:scale-95">Generate My Look</button>
+                </div>
+                <div id="ai-result" class="lg:col-span-3 p-10 flex flex-col bg-white">
+                    <div class="flex-1 flex items-center justify-center text-center">
+                        <div class="max-w-xs space-y-4">
+                            <h4 class="serif italic text-4xl text-neutral-300 uppercase">AI Stylist</h4>
+                            <p class="text-neutral-400 text-sm font-light">Your personal AI fashion expert is ready to curate your next perfect look.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- WISHLIST VIEW -->
+    <main id="wishlistView" class="view-section pt-32 pb-32">
+        <div class="container mx-auto px-6 max-w-2xl">
+            <div class="flex justify-between items-center mb-12">
+                <h2 class="serif italic text-5xl">Saved Styles</h2>
+                <button onclick="showView('home')" class="text-[10px] font-black uppercase tracking-widest border-b border-neutral-800 pb-1">Back to Shop</button>
+            </div>
+            <div id="wish-list" class="space-y-6"></div>
+        </div>
+    </main>
+
+    <!-- BAG VIEW -->
+    <main id="bagView" class="view-section pt-32 pb-32">
+        <div class="container mx-auto px-6 max-w-2xl">
+            <div class="flex justify-between items-center mb-12">
+                <h2 class="serif italic text-5xl">Shopping Bag</h2>
+                <button onclick="showView('home')" class="text-[10px] font-black uppercase tracking-widest border-b border-neutral-800 pb-1">Back to Shop</button>
+            </div>
+            
+            <div id="bag-list" class="space-y-4"></div>
+
+            <div id="checkout-summary" class="hidden mt-10 p-8 bg-white rounded-[32px] border border-neutral-100 shadow-xl space-y-4">
+                <h3 class="text-[10px] font-black uppercase tracking-widest text-neutral-400">Order Summary</h3>
+                <div class="flex justify-between"><span class="text-neutral-500">Subtotal</span><span id="bag-subtotal">₹0</span></div>
+                <div class="flex justify-between text-emerald-600"><span class="font-medium">Delivery Charge</span><span>₹99</span></div>
+                <div class="flex justify-between text-neutral-500"><span>Shipping Fee</span><span>₹49</span></div>
+                <div class="h-[1px] bg-neutral-100 w-full my-2"></div>
+                <div class="flex justify-between items-end">
+                    <span class="serif italic text-3xl">Total Amount</span>
+                    <span id="bag-total" class="text-3xl font-black text-pink-600">₹0</span>
+                </div>
+                <button onclick="showView('address')" class="w-full mt-4 py-5 bg-pink-600 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-lg hover:bg-pink-700 transition-all">Next: Delivery Details</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ADDRESS & PAYMENT VIEW -->
+    <main id="addressView" class="view-section pt-32 pb-32">
+        <div class="container mx-auto px-6 max-w-2xl">
+            <h2 class="serif italic text-5xl mb-12">Shipping & Payment</h2>
+            
+            <div class="space-y-8">
+                <div class="bg-white p-8 rounded-[32px] border border-neutral-100 shadow-sm space-y-6">
+                    <h3 class="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400">Delivery Address</h3>
+                    <div class="space-y-4">
+                        <input id="addr-name" placeholder="Full Name" class="w-full border-b border-neutral-100 py-3 outline-none focus:border-pink-600">
+                        <input id="addr-street" placeholder="Flat, House no., Building" class="w-full border-b border-neutral-100 py-3 outline-none focus:border-pink-600">
+                        <div class="flex gap-4">
+                            <input id="addr-city" placeholder="City" class="flex-1 border-b border-neutral-100 py-3 outline-none focus:border-pink-600">
+                            <input id="addr-pin" placeholder="Pin Code" class="flex-1 border-b border-neutral-100 py-3 outline-none focus:border-pink-600">
+                        </div>
+                        <input id="addr-phone" placeholder="Mobile Number" class="w-full border-b border-neutral-100 py-3 outline-none focus:border-pink-600">
+                    </div>
+                </div>
+
+                <div class="bg-white p-8 rounded-[32px] border border-neutral-100 shadow-sm">
+                    <h3 class="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 mb-6">Payment Method</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div onclick="selectPayment('upi')" id="pay-upi" class="payment-option p-5 rounded-2xl text-center">
+                            <p class="font-black text-[10px] uppercase">UPI / GPay</p>
+                        </div>
+                        <div onclick="selectPayment('cod')" id="pay-cod" class="payment-option p-5 rounded-2xl text-center">
+                            <p class="font-black text-[10px] uppercase">Cash on Delivery</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-4">
+                    <button onclick="showView('bag')" class="flex-1 py-5 border-2 border-neutral-900 rounded-2xl font-black uppercase text-[10px]">Back to Bag</button>
+                    <button onclick="placeOrder()" class="flex-[2] py-5 bg-neutral-900 text-white rounded-2xl font-black uppercase text-[10px] tracking-[0.2em] shadow-2xl">Place My Order</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ORDER HISTORY VIEW -->
+    <main id="historyView" class="view-section pt-32 pb-32">
+        <div class="container mx-auto px-6 max-w-3xl">
+            <div class="flex justify-between items-center mb-12">
+                <h2 class="serif italic text-5xl">Order History</h2>
+                <button onclick="showView('home')" class="text-[10px] font-black uppercase tracking-widest border-b border-neutral-800 pb-1">Continue Shopping</button>
+            </div>
+            <div id="order-history-list" class="space-y-10">
+                <div class="text-center py-20 opacity-40">
+                    <p class="serif italic text-2xl">No orders placed yet.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let currentGender = 'male';
+        let bag = [];
+        let wishlist = [];
+        let orderHistory = [];
+        let selectedPayment = null;
+
+        const fullCatalog = [
+            { id: 101, name: "Silk Wedding Saree", price: 2500, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT1FD3VzO1Am476ElPpQjKjkpXw0RKhp8crnA&s", type: "Saree" },
+            { id: 102, name: "Embroidered Evening Gown", price: 6200, img: "https://assets.ajio.com/medias/sys_master/root/20241113/SaHt/6733c067f9b8ef490b1a438b/-473Wx593H-700742030-maroon-MODEL.jpg", type: "Gown" },
+            { id: 103, name: "Hand-worked Kurta", price: 1999, img: "https://ik.imagekit.io/4sjmoqtje/tr:c-at_max/cdn/shop/files/teal-green-designer-kurta-for-men-with-ornamental-tree-motif-print-sg322708-1.jpg?v=1756373453&w=1000", type: "Kurta" },
+            { id: 104, name: "Premium Sherwani", price: 12500, img: "https://hatkebride.com/cdn/shop/files/3484_1.jpg?v=1754425898&width=3000", type: "Ethnic" },
+            { id: 105, name: "Floral Kurti Set", price: 599, img: "https://www.royalexport.in/product-img/pink-viscose-twill-floral-prin-1754906069.jpg", type: "Kurti" },
+            { id: 201, name: "Kundan Necklace", price: 3499, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRWbSRm3qLkxBfuE4KWM62usZ8lZ_CPmoK4AQ&s", type: "Necklace" },
+            { id: 202, name: "Temple Jhumkas", price: 1299, img: "https://southtemplejewellery.com/cdn/shop/files/Heritage_Ruby_Temple_Jhumkas_Gold-Plated_Lakshmi_Drops_2.webp?v=1764498426&width=533", type: "Earrings" },
+            { id: 301, name: "Designer Mojaris", price: 1599, img: "https://shopmulmul.com/cdn/shop/files/36_47fe9412-7784-449a-9ec5-88b81c2082ec.jpg?v=1755797279&width=1300", type: "Footwear" },
+            { id: 401, name: "Linen Summer Shirt", price: 1499, img: "https://images-cdn.ubuy.co.in/6631b3b33706665ac5532405-womens-plain-casual-loose-long-sleeved.jpg", type: "Tops" }
+        ];
+
+        const stylingData = {
+            female: {
+                wedding: [fullCatalog[0], fullCatalog[5], fullCatalog[7]],
+                ethnic: [fullCatalog[4], fullCatalog[6]],
+                party: [fullCatalog[1], fullCatalog[5]],
+                brunch: [fullCatalog[8]]
+            },
+            male: {
+                wedding: [fullCatalog[3], fullCatalog[7]],
+                ethnic: [fullCatalog[2], fullCatalog[7]],
+                party: [fullCatalog[3]],
+                brunch: [fullCatalog[8]]
+            }
+        };
+
+        window.onload = () => { 
+            const savedBag = localStorage.getItem('fs_bag');
+            const savedHistory = localStorage.getItem('fs_history');
+            if(savedBag) bag = JSON.parse(savedBag);
+            if(savedHistory) orderHistory = JSON.parse(savedHistory);
+            
+            renderFullCatalog(); 
+            updateBag();
+            updateHistoryUI();
+        };
+
+        function renderFullCatalog() {
+            const grid = document.getElementById('full-catalog-grid');
+            grid.innerHTML = fullCatalog.map(item => `
+                <div class="product-card group animate-fadeIn">
+                    <div class="relative aspect-[3/4] overflow-hidden">
+                        <img src="${item.img}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <button onclick='toggleWish(${JSON.stringify(item).replace(/'/g, "&apos;")})' class="absolute top-4 right-4 p-2 bg-white/80 backdrop-blur rounded-full text-neutral-400 hover:text-pink-600 transition-colors">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+                        </button>
+                    </div>
+                    <div class="p-6 text-center">
+                        <p class="text-[8px] font-bold text-neutral-400 uppercase tracking-widest mb-1">${item.type}</p>
+                        <h4 class="serif italic text-xl text-neutral-800 mb-2 truncate">${item.name}</h4>
+                        <p class="font-black text-neutral-900 mb-4">₹${item.price}</p>
+                        <button onclick='addToBag(${JSON.stringify(item).replace(/'/g, "&apos;")})' class="w-full py-2 bg-neutral-900 text-white text-[9px] font-bold uppercase tracking-widest rounded-lg transition-all active:scale-95">Add To Bag</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showView(v) {
+            document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(v + 'View').classList.add('active');
+            window.scrollTo({top: 0, behavior: 'smooth'});
+            if(v === 'history') updateHistoryUI();
+        }
+
+        function notify(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 400);
+            }, 2500);
+        }
+
+        function setGender(g) {
+            currentGender = g;
+            document.getElementById('btn-male').classList.toggle('active', g === 'male');
+            document.getElementById('btn-female').classList.toggle('active', g === 'female');
+        }
+
+        function generateLook() {
+            const occ = document.getElementById('ai-occasion').value;
+            const res = document.getElementById('ai-result');
+            res.innerHTML = `<div class="p-10 text-center"><p class="text-neutral-400 uppercase tracking-widest font-bold">Curating Look...</p></div>`;
+            
+            setTimeout(() => {
+                const pool = stylingData[currentGender][occ] || [];
+                res.innerHTML = `
+                    <div class="animate-fadeIn w-full flex flex-col">
+                        <h3 class="serif italic text-4xl mb-6 capitalize">${occ} Look</h3>
+                        <div class="space-y-3 mb-10">
+                            ${pool.map(item => `
+                                <div class="flex items-center gap-4 p-4 rounded-3xl bg-neutral-50">
+                                    <img src="${item.img}" class="w-12 h-12 object-cover rounded-xl">
+                                    <div class="flex-1 text-left"><h5 class="text-xs font-bold">${item.name}</h5></div>
+                                    <p class="font-black text-sm">₹${item.price}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <button onclick='addAllToBag(${JSON.stringify(pool).replace(/'/g, "&apos;")})' class="w-full py-5 bg-neutral-900 text-white rounded-2xl font-black uppercase text-[10px]">Add Look to Bag</button>
+                    </div>
+                `;
+            }, 800);
+        }
+
+        function toggleWish(item) {
+            if (!wishlist.find(i => i.id === item.id)) {
+                wishlist.push(item);
+                updateWishUI();
+                notify("Saved to Wishlist");
+            }
+        }
+
+        function updateWishUI() {
+            document.getElementById('wish-count').innerText = wishlist.length;
+            const list = document.getElementById('wish-list');
+            if (wishlist.length === 0) { list.innerHTML = `<p class="italic text-neutral-400">Empty</p>`; return; }
+            list.innerHTML = wishlist.map((item, idx) => `
+                <div class="flex gap-4 p-4 bg-white rounded-3xl border">
+                    <img src="${item.img}" class="w-16 h-16 object-cover rounded-2xl">
+                    <div class="flex-1">
+                        <h4 class="serif italic text-lg">${item.name}</h4>
+                        <p class="text-pink-600 font-black">₹${item.price}</p>
+                    </div>
+                    <button onclick="wishlist.splice(${idx}, 1); updateWishUI();" class="text-neutral-300">Remove</button>
+                </div>
+            `).join('');
+        }
+
+        function addToBag(item) {
+            bag.push(item);
+            updateBag();
+            notify("Added to Bag");
+            localStorage.setItem('fs_bag', JSON.stringify(bag));
+        }
+
+        function addAllToBag(items) {
+            items.forEach(i => bag.push(i));
+            updateBag();
+            localStorage.setItem('fs_bag', JSON.stringify(bag));
+            showView('bag');
+        }
+
+        function updateBag() {
+            const list = document.getElementById('bag-list');
+            const summary = document.getElementById('checkout-summary');
+            document.getElementById('bag-count').innerText = bag.length;
+            
+            if (bag.length === 0) {
+                list.innerHTML = `<p class="italic text-neutral-400 text-center py-20">Your bag is empty.</p>`;
+                summary.classList.add('hidden');
+                return;
+            }
+            
+            summary.classList.remove('hidden');
+            let subtotal = bag.reduce((sum, i) => sum + i.price, 0);
+            let total = subtotal + 99 + 49;
+            
+            document.getElementById('bag-subtotal').innerText = '₹' + subtotal;
+            document.getElementById('bag-total').innerText = '₹' + total;
+
+            list.innerHTML = bag.map((item, idx) => `
+                <div class="flex gap-4 p-6 bg-white rounded-[32px] border">
+                    <img src="${item.img}" class="w-20 h-20 object-cover rounded-2xl">
+                    <div class="flex-1"><h4 class="serif italic text-xl">${item.name}</h4><p class="text-pink-600 font-black">₹${item.price}</p></div>
+                    <button onclick="bag.splice(${idx}, 1); updateBag(); localStorage.setItem('fs_bag', JSON.stringify(bag));" class="text-neutral-400 text-[10px] uppercase font-bold">Remove</button>
+                </div>
+            `).join('');
+        }
+
+        function selectPayment(id) {
+            selectedPayment = id;
+            document.querySelectorAll('.payment-option').forEach(el => el.classList.remove('selected'));
+            document.getElementById('pay-' + id).classList.add('selected');
+        }
+
+        function placeOrder() {
+            const name = document.getElementById('addr-name').value;
+            if (!name || !selectedPayment) {
+                notify("Please fill address & select payment");
+                return;
+            }
+
+            const subtotal = bag.reduce((sum, i) => sum + i.price, 0);
+            const total = subtotal + 99 + 49;
+
+            const newOrder = {
+                id: 'ORD-' + Math.floor(Math.random()*1000000),
+                date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
+                items: [...bag],
+                total: total,
+                payment: selectedPayment.toUpperCase()
+            };
+
+            orderHistory.unshift(newOrder);
+            localStorage.setItem('fs_history', JSON.stringify(orderHistory));
+            
+            notify("Order Placed Successfully!");
+            
+            setTimeout(() => {
+                bag = [];
+                localStorage.setItem('fs_bag', JSON.stringify(bag));
+                updateBag();
+                showView('history');
+            }, 1000);
+        }
+
+        function updateHistoryUI() {
+            const list = document.getElementById('order-history-list');
+            if(orderHistory.length === 0) {
+                list.innerHTML = `<div class="text-center py-20 opacity-40"><p class="serif italic text-2xl">No orders placed yet.</p></div>`;
+                return;
+            }
+
+            list.innerHTML = orderHistory.map(order => `
+                <div class="bg-white rounded-[40px] border border-neutral-100 overflow-hidden shadow-sm animate-fadeIn">
+                    <div class="bg-neutral-50 px-8 py-4 flex justify-between items-center border-b border-neutral-100">
+                        <div>
+                            <p class="text-[9px] font-bold text-neutral-400 uppercase tracking-widest">Order ID</p>
+                            <p class="font-black text-xs">${order.id}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[9px] font-bold text-neutral-400 uppercase tracking-widest">Placed On</p>
+                            <p class="font-black text-xs">${order.date}</p>
+                        </div>
+                    </div>
+                    <div class="p-8">
+                        <div class="space-y-4 mb-6">
+                            ${order.items.map(item => `
+                                <div class="flex items-center gap-4">
+                                    <img src="${item.img}" class="w-10 h-10 object-cover rounded-lg">
+                                    <span class="text-sm font-medium flex-1">${item.name}</span>
+                                    <span class="text-sm font-black">₹${item.price}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="flex justify-between items-center pt-6 border-t border-dashed border-neutral-200">
+                            <div>
+                                <p class="text-[9px] font-bold text-neutral-400 uppercase tracking-widest">Payment</p>
+                                <p class="text-xs font-bold text-emerald-600">${order.payment}</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[9px] font-bold text-neutral-400 uppercase tracking-widest">Grand Total</p>
+                                <p class="text-2xl font-black text-pink-600">₹${order.total}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
